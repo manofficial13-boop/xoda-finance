@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useNativeDialog } from '../hooks/useNativeDialog';
 import { formatIDR, formatNumericInput, parseAmountDigits } from '../lib/format';
 import type { AppSettings, BalanceSummary, SyncStatus } from '../types';
-import { CloseIcon, EyeIcon, EyeOffIcon, MailIcon } from './Icons';
+import { CloseIcon, EyeIcon, EyeOffIcon, MailIcon, RefreshIcon } from './Icons';
+
+const APP_VERSION = 'v1.0.0';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -139,6 +141,12 @@ export function SettingsDialog({
     const result = await onSendTestReport();
     setTestingReport(false);
     setReportFeedback({ ok: result.ok, text: result.message });
+  };
+
+  const handleReloadLatest = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', String(Date.now()));
+    window.location.replace(url.toString());
   };
 
   const formattedLastSync = lastSyncedAt
@@ -358,8 +366,14 @@ export function SettingsDialog({
           )}
         </div>
 
-        {/* Sync Metadata */}
+        {/* Sync Metadata & App Refresh */}
         <div className="mt-4 space-y-1 rounded-xl border border-[#1E1E22] bg-[#0E0E10] p-3 text-[11px] text-[#8A8A8E]">
+          <div className="flex items-center justify-between">
+            <span>Versi aplikasi</span>
+            <span className="font-mono tabular-nums text-[#F4F4F2]">
+              {APP_VERSION}
+            </span>
+          </div>
           <div className="flex items-center justify-between">
             <span>Terakhir sync</span>
             <span className="font-mono tabular-nums text-[#F4F4F2]">
@@ -376,6 +390,15 @@ export function SettingsDialog({
             <p className="pt-1 text-[#F87171]">{syncError}</p>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={handleReloadLatest}
+          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1E1E22] bg-[#0E0E10] px-4 text-xs font-medium text-[#8A8A8E] hover:text-[#F4F4F2] active:bg-[#19191E]"
+        >
+          <RefreshIcon className="h-3.5 w-3.5" />
+          <span>Muat Ulang Versi Terbaru</span>
+        </button>
       </div>
     </dialog>
   );
